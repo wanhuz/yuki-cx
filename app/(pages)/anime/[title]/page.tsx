@@ -3,7 +3,7 @@ import SeriesBackground from "@/components/SeriesBackground";
 import SeriesDescription from "@/components/SeriesDescription";
 import SeriesMetadata from "@/components/SeriesMetadata";
 import SeriesPoster from "@/components/SeriesPoster";
-import TorrentTable from "@/components/TorrentTable";
+import TorrentTable from "@/components/TorrentTable/TorrentTable";
 import { getAnimePage } from "@/lib/app/series";
 import { notFound } from "next/navigation";
 
