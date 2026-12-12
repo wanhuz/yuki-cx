@@ -7,6 +7,7 @@ import { extractAniDBIDFromLinks } from '../lib/util/util.js';
 import { generateSeriesLink, getAnimeHero, getTVDBMapping } from './homepage_hero_helper.js';
 import { HeroType } from '../lib/enum/hero.js';
 import { FeaturedAnimeBanner } from '../lib/interface/animebanner.js';
+import { cacheImage } from '../lib/util/imageCache.js';
 
 const heroTypeValues = Object.values(HeroType).filter(
   (v) => typeof v === "number"
@@ -66,14 +67,19 @@ async function populateHomepageHero(heroType: HeroType): Promise<FeaturedAnimeBa
             const ab_title = anime.SeriesName;
 
             if (!animeResource) {
+                const [bannerLocal, logoLocal] = await Promise.all([
+                    cacheImage(banner.seasonposter.url),
+                    cacheImage(banner.hdtvlogo.url),
+                ]);
+
                 animeResource = await prisma.animeResource.create({
                     data: {
-                    ab_id: ab_id,
-                    ab_title: ab_title,
-                    anidb_id,
-                    banner_url: banner.seasonposter.url,
-                    logo_url: banner.hdtvlogo.url
-                    }
+                        ab_id,
+                        ab_title,
+                        anidb_id,
+                        banner_url: bannerLocal,
+                        logo_url: logoLocal,
+                    },
                 });
             }
 
@@ -137,7 +143,7 @@ async function deleteAllHomepageHeros() {
 /**
  * Schedule via cron: run every 2 hours
  */
-cron.schedule('* */2 * * *', async () => {
+cron.schedule('0 */2 * * *', async () => {
   console.log('Running homepage hero fetcher...');
   try {
     await trimHomepageHeros();

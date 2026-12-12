@@ -155,6 +155,7 @@ export default function FeaturedAnime({ images, interval = 7000 }: FeaturedAnime
           key={i}
           src={img.banner_url}
           fill
+          fetchPriority="high"
           priority={i === 0}
           alt="Featured anime banner"
           className={`
