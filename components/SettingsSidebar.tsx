@@ -7,11 +7,11 @@ export default function SettingsSidebar( { activeIndex, setActiveIndex }: Readon
 
     const menuItems = [
         { name: "Client", href: "/settings/client" },
-        // { name: "Downloads", href: "/settings/downloads" },
         { name: "Scheduler", href: "/settings/scheduler" },
         { name: "AnimeBytes", href: "/settings/animebytes"},
         { name: "Fanart TV", href: "/settings/fanarttv"},
         { name: "Logs", href: "/settings/logs"},
+        { name: "About", href: "/settings/about"}
       ];
 
     return (
