@@ -149,7 +149,9 @@ export default function FeaturedAnime({ images, interval = 7000 }: FeaturedAnime
       onPointerLeave={onPointerUp}
     >
       {/* Banner */}
-      <Link href={current ? current.series_url : "#"}>
+      <Link   
+        href={current ? current.series_url : "#"}
+        className="absolute inset-0 block">
       {images.map((img, i) => (
         <Image
           key={i}
