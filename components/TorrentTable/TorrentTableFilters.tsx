@@ -1,3 +1,4 @@
+import { SortDir } from "./types";
 
 
 export function CheckList({

@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
+import { Sort, SortKey } from "./types";
 
 export function HeaderFilter({
     label,
