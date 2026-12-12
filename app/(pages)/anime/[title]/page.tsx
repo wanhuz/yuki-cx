@@ -37,7 +37,7 @@ export default async function Page({
 
             <div className="flex flex-col justify-between space-y-5 sm:mt-24 ">
               <div>
-                <h1 className="text-xl font-extrabold leading-none text-gray-700 sm:text-white sm:text-5xl lg:text-5xl dark:text-white drop-shadow-md">
+                <h1 className="text-lg font-extrabold leading-none text-gray-700 sm:text-white sm:text-4xl lg:text-5xl dark:text-white drop-shadow-md">
                   {anime_data?.SeriesName}
                 </h1>
               </div>
