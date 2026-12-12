@@ -11,11 +11,12 @@ export default function SettingsSidebar( { activeIndex, setActiveIndex }: Readon
         { name: "AnimeBytes", href: "/settings/animebytes"},
         { name: "Fanart TV", href: "/settings/fanarttv"},
         { name: "Logs", href: "/settings/logs"},
+        { name: "Status", href: "/settings/status"},
         { name: "About", href: "/settings/about"}
       ];
 
     return (
-        <div className="bg-gray-100 rounded-md flex flex-row flex-wrap md:flex-col h-18 w-84 md:h-96 md:w-64 border-2 mx-auto md:mx-0">
+        <div className="bg-gray-100 rounded-md flex flex-row flex-wrap md:flex-col h-18 w-84 md:h-102 md:w-64 border-2 mx-auto md:mx-0">
             {menuItems.map((item, index) => (
                 <Link key={index} href={item.href}>
                     <button

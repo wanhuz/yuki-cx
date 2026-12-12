@@ -9,7 +9,6 @@ export default function Header({isHomepage} : {isHomepage?: boolean}) {
                 <div className={`space-x-3 sm:space-x-12 opacity-100`}>
                     <Link href="/" className="text-white hover:text-gray-400">Home</Link>
                     <Link href="/scheduler" className="text-white hover:text-gray-400">Scheduler</Link>
-                    <Link href="/status" className="text-white hover:text-gray-400">Status</Link>
                     <Link href="/calendar" className="text-white hover:text-gray-400">Calendar</Link>
                     <Link href="/search" className="text-white hover:text-gray-400">Search</Link>
                 </div>

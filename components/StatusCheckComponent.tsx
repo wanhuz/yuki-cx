@@ -26,67 +26,90 @@ export default function StatusCheckComponent() {
 
   useEffect(() => {
     let mounted = true;
+    let checkingQB = false;
+    let checkingYS = false;
 
     async function checkAnimeBytes() {
-      const result = await animeBytesStatusHealth();
-      if (mounted) {
-        setAnimeBytesStatus(result);
+      try {
+        const result = await animeBytesStatusHealth();
+
+        if (mounted) {
+          setAnimeBytesStatus(result);
+        }
+      } catch {
+        if (mounted) {
+          setAnimeBytesStatus({ ok: false, reason: "Health check failed" });
+        }
       }
     }
 
     async function checkQbittorrent() {
-      const qbSettings = await getQBClientSettings();
+      if (checkingQB) return;
+      checkingQB = true;
 
-      const result = await healthCheck(
-        qbSettings.connection.url,
-        qbSettings.connection.port,
-        qbSettings.connection.username,
-        qbSettings.connection.password
-      );
+      try {
+        const qbSettings = await getQBClientSettings();
 
-      if (mounted) {
-        setQbStatus(
-          result.ok ?
-            {
-              ok: result.ok
-            } :
-            {
-              ok: result.ok,
-              reason: result.error,
-            }
+        const result = await healthCheck(
+          qbSettings.connection.url,
+          qbSettings.connection.port,
+          qbSettings.connection.username,
+          qbSettings.connection.password
         );
+
+        if (mounted) {
+          setQbStatus({
+            ok: result.ok,
+            reason: result.ok ? undefined : result.error,
+          });
+        }
+      } catch {
+        if (mounted) {
+          setQbStatus({ ok: false, reason: "Health check failed" });
+        }
+      } finally {
+        checkingQB = false;
       }
     }
+
     async function checkYukiScheduler() {
-      const result = await schedulerHealthCheck();
+      if (checkingYS) return;
+      checkingYS = true;
 
-      if (mounted) {
-        setYukiSchedulerStatus({
-          ok: result.ok,
-          reason: result.reason,
-        });
+      try {
+        const result = await schedulerHealthCheck();
+
+        if (mounted) {
+          setYukiSchedulerStatus({
+            ok: result.ok,
+            reason: result.reason,
+          });
+        }
+      } catch {
+        if (mounted) {
+          setYukiSchedulerStatus({
+            ok: false,
+            reason: "Health check failed",
+          });
+        }
+      } finally {
+        checkingYS = false;
       }
     }
 
-    // initial check
+    // Initial checks
     checkAnimeBytes();
-
-    // poll every 60s per API Spec
-    const intervalAB = setInterval(checkAnimeBytes, 60000); 
-
     checkQbittorrent();
-
-    const intervalQB = setInterval(checkQbittorrent, 5000); // 5 seconds in milliseconds
-
     checkYukiScheduler();
 
-    const intervalYS = setInterval(checkYukiScheduler, 5000);
-
-    // poll every 5s
-    setInterval(checkQbittorrent, 5000);
+    // Polling intervals
+    const intervalAB = setInterval(checkAnimeBytes, 60000);
+    const intervalQB = setInterval(checkQbittorrent, 15000);
+    const intervalYS = setInterval(checkYukiScheduler, 15000);
 
     return () => {
       mounted = false;
+
       clearInterval(intervalAB);
       clearInterval(intervalQB);
       clearInterval(intervalYS);
@@ -95,7 +118,6 @@ export default function StatusCheckComponent() {
 
   return (
     <>
-    <h1 className="text-3xl font-semibold pb-3 text-gray-700">System Status</h1>
     <div className="flex flex-col gap-3 flex-wrap w-full">
       {listOfServices.map((service, index) => (
         <div key={index}>
