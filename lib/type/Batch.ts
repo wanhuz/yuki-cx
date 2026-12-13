@@ -49,6 +49,7 @@ export type TorrentMeta = Record<FilterKey, string> & {
 
 export interface Candidate {
   id: number;
+  seriesName: string;
   name: string;
   year?: number;
   image?: string;
@@ -76,8 +77,8 @@ export interface BatchSettings {
 const empty = (): Filters => ({ media_type: [], file_type: [], resolution: [], file_codec: [], audio_codec: [], dual_audio: [] });
 
 export const DEFAULT_SETTINGS: BatchSettings = {
-  type: "TV_SERIES",
-  sizeLimitGb: 20,
+  type: "DEFAULT",
+  sizeLimitGb: 50,
   category: "Anime",
   paused: false,
   positive: { ...empty(), media_type: ["Blu-ray"], file_type: ["MKV"], resolution: ["720p", "1080p"] },

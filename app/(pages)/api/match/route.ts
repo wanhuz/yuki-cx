@@ -30,6 +30,7 @@ export async function POST(req: Request) {
       .map((g) => ({
         id: g.ID,
         name: cleanText(g.FullName),
+        seriesName: cleanText(g.SeriesName ?? g.FullName),
         year: g.Year ? Number(g.Year) : undefined,
         image: g.Image,
         score: Math.round(scoreGroup(title, g)),

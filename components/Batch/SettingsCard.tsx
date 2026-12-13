@@ -42,7 +42,7 @@ export default function SettingsCard({ settings, onChange }: Props) {
       </label>
 
       <label className="block text-xs font-medium text-gray-600">
-        qBittorrent category
+        Torrent category
         <input
           value={settings.category}
           onChange={(e) => set("category", e.target.value)}
@@ -55,9 +55,9 @@ export default function SettingsCard({ settings, onChange }: Props) {
           type="checkbox"
           checked={settings.paused}
           onChange={(e) => set("paused", e.target.checked)}
-          className="accent-sky-500"
+          className="accent-sky-600"
         />
-        Add paused
+        Add to queue paused
       </label>
     </Card>
   );

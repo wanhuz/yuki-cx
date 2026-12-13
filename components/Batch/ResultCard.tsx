@@ -1,5 +1,8 @@
 "use client";
+import { generateSeriesLink } from "@/lib/app/series";
 import type { Candidate } from "@/lib/type/Batch";
+import Link from "next/link";
+
 
 export type RowStatus = "loading" | "queued" | "matched" | "review" | "no_torrent" | "not_found" | "error";
 
@@ -20,7 +23,7 @@ const BADGE: Record<RowStatus, [string, string]> = {
   queued: ["Waiting", "bg-gray-100 text-gray-500"],
   matched: ["Matched", "bg-emerald-100 text-emerald-700"],
   review: ["Review", "bg-amber-100 text-amber-700"],
-  no_torrent: ["No torrent passes filters", "bg-rose-100 text-rose-700"],
+  no_torrent: ["Selected torrent does not pass filter", "bg-rose-100 text-rose-700"],
   not_found: ["Not found", "bg-rose-100 text-rose-700"],
   error: ["Search failed", "bg-rose-100 text-rose-700"],
 };
@@ -48,17 +51,29 @@ export default function ResultCard({
 }) {
   const cand = row.candidates[row.selected];
   const t = cand?.torrent;
+  const href = cand ? generateSeriesLink(cand.seriesName, cand.id) : null;
   const [label, tone] = row.added ? (row.added.ok ? ["Added", "bg-emerald-100 text-emerald-700"] : ["Failed", "bg-rose-100 text-rose-700"]) : BADGE[status];
   const selectable = status === "matched" || status === "review";
 
   return (
     <div className="flex gap-3 rounded-lg bg-white p-3 shadow-[0_1px_6px_rgba(0,0,0,0.08)]">
-      <div className="h-24 w-16 shrink-0 overflow-hidden rounded bg-gray-100">
-        {cand?.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cand.image} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-        )}
-      </div>
+      {(() => {
+        const poster = (
+          <div className="h-24 w-16 shrink-0 overflow-hidden rounded bg-gray-100">
+            {cand?.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={cand.image} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+            )}
+          </div>
+        );
+        return href ? (
+          <Link href={href} target="_blank" rel="noopener" aria-label={`Open ${cand.seriesName}`} className="shrink-0 hover:opacity-80">
+            {poster}
+          </Link>
+        ) : (
+          poster
+        );
+      })()}
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
@@ -98,9 +113,9 @@ export default function ResultCard({
                 checked={row.include}
                 disabled={!!row.added || !selectable}
                 onChange={(e) => onToggle(e.target.checked)}
-                className="accent-sky-500"
+                className="accent-sky-600"
               />
-              Download
+              Select
             </label>
           )}
         </div>

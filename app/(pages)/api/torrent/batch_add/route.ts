@@ -31,7 +31,7 @@ export async function POST(request: Request) {
         qbSettings.connection.password,
         pauseTorrent,
         label,
-        torrentName,
+        Array.isArray(torrentName) ? torrentName : [torrentName],
         addToLog
     );
 
