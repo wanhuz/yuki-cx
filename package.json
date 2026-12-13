@@ -23,6 +23,7 @@
     "dotenv": "^16.4.5",
     "entities": "^6.0.1",
     "fast-xml-parser": "^4.5.0",
+    "fuzzball": "^2.2.6",
     "next": "^15.3.1",
     "node-cron": "^4.2.1",
     "p-throttle": "^8.1.1",

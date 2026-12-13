@@ -121,3 +121,9 @@ model HomepageItem {
   animeResourceId Int
   animeResource   AnimeResource @relation(fields: [animeResourceId], references: [id])
 }
+
+model Subgroup {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  position Int
+}

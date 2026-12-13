@@ -11,6 +11,7 @@ export default function Header({isHomepage} : {isHomepage?: boolean}) {
                     <Link href="/scheduler" className="text-white hover:text-gray-400">Scheduler</Link>
                     <Link href="/calendar" className="text-white hover:text-gray-400">Calendar</Link>
                     <Link href="/search" className="text-white hover:text-gray-400">Search</Link>
+                    <Link href="/batch" className="text-white hover:text-gray-400">Downloads</Link>
                 </div>
 
                 <div className="text-white text-lg font-bold">
