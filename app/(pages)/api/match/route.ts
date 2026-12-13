@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       .slice(0, MAX_CANDIDATES)
       .map(({ _group, ...c }) => ({
         ...c,
-        torrent: pickTorrent(_group.Torrents ?? [], subgroups, body.positive, body.negative, limitBytes),
+        torrent: pickTorrent(_group.Torrents ?? [], subgroups, body.positive, body.negative, limitBytes, body.minSeeders ?? 0),
       }));
 
     return NextResponse.json({ candidates });

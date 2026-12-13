@@ -103,7 +103,7 @@ export default function ResultCard({
         )}
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {t && [t.group, t.media_type, t.file_type, t.resolution, t.dual_audio === "Dual Audio" ? "Dual Audio" : null, `${(t.size / 1e9).toFixed(1)} GB`]
+          {t && [t.group, t.media_type, t.file_type, t.resolution, t.dual_audio === "Dual Audio" ? "Dual Audio" : null, `${(t.size / 1e9).toFixed(1)} GB`, t.seeders != null ? `${t.seeders} seeds` : null]
             .filter(Boolean)
             .map((v) => <span key={v} className={chip}>{v}</span>)}
           {t && (

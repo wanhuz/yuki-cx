@@ -42,6 +42,17 @@ export default function SettingsCard({ settings, onChange }: Props) {
       </label>
 
       <label className="block text-xs font-medium text-gray-600">
+        Minimum seeds
+        <input
+          type="number"
+          min={0}
+          value={settings.minSeeders}
+          onChange={(e) => set("minSeeders", Math.max(0, Number(e.target.value)))}
+          className={`${input} mt-1`}
+        />
+      </label>
+
+      <label className="block text-xs font-medium text-gray-600">
         Torrent category
         <input
           value={settings.category}

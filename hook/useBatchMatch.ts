@@ -43,6 +43,7 @@ export function useBatchMatch(settings: BatchSettings) {
           positive: settings.positive,
           negative: settings.negative,
           sizeLimitGb: settings.sizeLimitGb,
+          minSeeders: settings.minSeeders,
         });
         const top = candidates[0];
         patch(i, { loading: false, candidates, selected: 0, include: !!top?.torrent && top.score >= REVIEW_THRESHOLD });

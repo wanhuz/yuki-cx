@@ -35,27 +35,30 @@ interface RawTorrent {
   Property: string;
   Link: string;
   Size: number;
+  Seeders?: number;
 }
 
 /** Best torrent = passes filters + under size limit + highest-priority subgroup. */
 export function pickTorrent(
   torrents: RawTorrent[],
-  subgroups: string[], // lowercase, best first
+  subgroups: string[],
   pos: Filters,
   neg: Filters,
-  sizeLimitBytes: number
+  sizeLimitBytes: number,
+  minSeeders = 0
 ): TorrentMeta | null {
   let best: TorrentMeta | null = null;
   let bestRank = Infinity;
 
   for (const t of torrents) {
     if (t.Size > sizeLimitBytes) continue;
+    if (typeof t.Seeders === "number" && t.Seeders < minSeeders) continue;
     const meta = parseProperty(t.Property);
     if (!meta) continue;
     const rank = subgroups.indexOf(meta.group);
     if (rank < 0 || rank >= bestRank) continue;
     if (!passesFilters(meta, pos, neg)) continue;
-    best = { ...meta, link: t.Link, size: t.Size };
+    best = { ...meta, link: t.Link, size: t.Size, seeders: t.Seeders };
     bestRank = rank;
   }
   return best;

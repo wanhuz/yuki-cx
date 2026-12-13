@@ -45,6 +45,7 @@ export type TorrentMeta = Record<FilterKey, string> & {
   link: string;
   group: string;
   size: number;
+  seeders?: number;
 };
 
 export interface Candidate {
@@ -63,6 +64,7 @@ export interface MatchRequest {
   positive: Filters;
   negative: Filters;
   sizeLimitGb: number;
+  minSeeders: number;
 }
 
 export interface BatchSettings {
@@ -72,6 +74,7 @@ export interface BatchSettings {
   paused: boolean;
   positive: Filters;
   negative: Filters;
+  minSeeders: number,
 }
 
 const empty = (): Filters => ({ media_type: [], file_type: [], resolution: [], file_codec: [], audio_codec: [], dual_audio: [] });
@@ -83,4 +86,5 @@ export const DEFAULT_SETTINGS: BatchSettings = {
   paused: false,
   positive: { ...empty(), media_type: ["Blu-ray"], file_type: ["MKV"], resolution: ["720p", "1080p"] },
   negative: { ...empty(), media_type: ["Web", "DVD"], file_type: ["AVI", "M2TS"] },
+  minSeeders: 0,
 };
