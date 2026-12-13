@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 const prisma = new PrismaClient();
 
@@ -15,6 +17,36 @@ async function seedSetting(key: string, value?: string) {
   });
 }
 
+async function seedSubgroups(file = "resources/default-subgroups") {
+  if ((await prisma.subgroup.count()) > 0) {
+    console.log("Subgroups: table already has data, skipping.");
+    return;
+  }
+
+  let raw: string;
+  try {
+    raw = (await readFile(path.resolve(process.cwd(), file), "utf-8")).replace(/^\uFEFF/, ""); // strip BOM
+  } catch {
+    console.warn(`Subgroups: ${file} not found, skipping.`);
+    return;
+  }
+
+  // One name per line, top = highest priority. Blank lines and lines starting with # are ignored.
+  const seen = new Set<string>();
+  const names = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"))
+    .filter((l) => !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase()));
+
+  if (!names.length) return;
+
+  await prisma.subgroup.createMany({
+    data: names.map((name, position) => ({ name, position })),
+  });
+  console.log(`Subgroups: seeded ${names.length} defaults.`);
+}
+
 async function main() {
   await seedSetting("qb_url", process.env.QB_BASEURL);
   await seedSetting("qb_port", process.env.QB_PORT);
@@ -25,6 +57,7 @@ async function main() {
   await seedSetting("fanart_api_key", process.env.FANARTTV_APIKEY);
   await seedSetting("qb_scheduler_pause_torrent", "false");
   await seedSetting("qb_scheduler_default_label", "");
+  await seedSubgroups();
 }
 
 main()
