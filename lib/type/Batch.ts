@@ -63,3 +63,23 @@ export interface MatchRequest {
   negative: Filters;
   sizeLimitGb: number;
 }
+
+export interface BatchSettings {
+  type: AnimeType;
+  sizeLimitGb: number;
+  category: string;
+  paused: boolean;
+  positive: Filters;
+  negative: Filters;
+}
+
+const empty = (): Filters => ({ media_type: [], file_type: [], resolution: [], file_codec: [], audio_codec: [], dual_audio: [] });
+
+export const DEFAULT_SETTINGS: BatchSettings = {
+  type: "TV_SERIES",
+  sizeLimitGb: 20,
+  category: "Anime",
+  paused: false,
+  positive: { ...empty(), media_type: ["Blu-ray"], file_type: ["MKV"], resolution: ["720p", "1080p"] },
+  negative: { ...empty(), media_type: ["Web", "DVD"], file_type: ["AVI", "M2TS"] },
+};
