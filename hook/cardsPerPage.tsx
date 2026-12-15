@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 export default function useCardsPerPage() {
-  const [cardsPerPage, setCardsPerPage] = useState(4);
+  const [cardsPerPage, setCardsPerPage] = useState<number | null>(null);
 
   useEffect(() => {
     function update() {

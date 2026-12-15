@@ -5,6 +5,16 @@ import { ABAuth, ABGroup, ABSearchQueryParams } from "../interface/animebytes";
 import { extractOngoingStatus } from "../util/animebytes";
 import { SearchFiltersState } from "../interface/search-filter";
 
+function matchScore(entry: ABGroup, query: string): number {
+    const q = query.toLowerCase();
+    const name = entry.SeriesName.toLowerCase();
+    const full = (entry.FullName ?? "").toLowerCase();
+
+    if (name === q) return 3;                          // exact title
+    if (name.includes(q) || full.includes(q)) return 2; // title contains
+    return 1;                                          // matched via alt title/summary/tags
+}
+
 export async function searchAnimePage(title: string, filters: SearchFiltersState): Promise<Anime[] | null> {
     const ab_settings = await getABSettings();
 
@@ -15,30 +25,30 @@ export async function searchAnimePage(title: string, filters: SearchFiltersState
 
     const ab_search_params = generateABParams(title, filters);
 
-    const searchResult = search(ab_auth, ab_search_params);
+    console.log(filters);
 
-    const anime_search_result: Anime[] = [];
-    
-    await searchResult.then((result) => {
-        if (result) {
-            result.map((entry: ABGroup) => {
+    const results = (await search(ab_auth, ab_search_params)) ?? [];
 
-                if (entry.SeriesName.toLowerCase().includes(title.toLowerCase())) {
-                    anime_search_result.push({
-                        ID: entry.ID, 
-                        SeriesName: entry.SeriesName, 
-                        FullName: entry.FullName,
-                        Description: entry.Description, 
-                        Image: entry.Image,
-                        Type: entry.GroupName,
-                        Aired: entry.Year,
-                        Ongoing: extractOngoingStatus(entry.Torrents[0].Property ?? "")
-                    } as Anime);
-                }
-            });
-        }
-    });
-    
+    // Only re-rank when sorting by relevance; otherwise trust the API's order
+    let ordered = results;
+
+    if (filters.sort === "Relevance") {
+        const dir = filters.direction === "Descending" ? 1 : -1;
+        ordered = [...results].sort(
+            (a, b) => dir * (matchScore(b, title) - matchScore(a, title))
+        );
+    }
+
+    const anime_search_result: Anime[] = ordered.map((entry) => ({
+        ID: entry.ID,
+        SeriesName: entry.SeriesName,
+        FullName: entry.FullName,
+        Description: entry.Description,
+        Image: entry.Image,
+        Type: entry.GroupName,
+        Aired: entry.Year,
+        Ongoing: extractOngoingStatus(entry.Torrents?.[0]?.Property ?? "")
+    } as Anime));
 
     return anime_search_result;
 }

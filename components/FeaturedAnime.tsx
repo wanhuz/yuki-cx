@@ -149,12 +149,19 @@ export default function FeaturedAnime({ images, interval = 7000 }: FeaturedAnime
       onPointerLeave={onPointerUp}
     >
       {/* Banner */}
-      <Link href={current ? current.series_url : "#"}>
+
+      {!loaded[index] && (
+        <div className="absolute inset-0 bg-gray-300 animate-pulse pointer-events-none" />
+      )}
+      <Link   
+        href={current ? current.series_url : "#"}
+        className="absolute inset-0 block">
       {images.map((img, i) => (
         <Image
           key={i}
           src={img.banner_url}
           fill
+          fetchPriority={i === 0 ? "high" : "auto"}
           priority={i === 0}
           alt="Featured anime banner"
           className={`
@@ -184,7 +191,7 @@ export default function FeaturedAnime({ images, interval = 7000 }: FeaturedAnime
         />
 
         {/* Logo */}
-        {current && current.logo_url && (
+        {current && current.logo_url && loaded[index] && (
           <div className="absolute right-12 bottom-24 h-20 w-auto">
             <Image
               src={current.logo_url}

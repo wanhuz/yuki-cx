@@ -41,3 +41,6 @@ prisma/yuki-cx.db-journal
 .env
 dist/*
 resources/yuki-cx.db-journal
+
+#cache
+data/cache/*

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 function generateSeriesLink(title : string, id : number) {
     return "/anime/" + encodeURIComponent(title) + "?id=" + id;
@@ -35,7 +36,7 @@ export default function EpisodeCalendarCard({
     title: string;
     airtime: Date | null;
 }) {
-
+    const [loaded, setLoaded] = useState(false);
     const seriesLink = generateSeriesLink(series_name, id);
     let time = null
 
@@ -59,13 +60,25 @@ export default function EpisodeCalendarCard({
 
             <div className="flex flex-row rounded-sm overflow-hidden shadow bg-white max-w-md hover:bg-gray-100 max-h-[226px]">
                 <Link href={seriesLink} >
-                    <div className="w-full h-full min-w-[160px] max-w-[160px] max-h-[226px] max-w-[300px] relative ">
+                    <div className="w-full h-full min-w-[160px] max-w-[160px] max-h-[226px] max-w-[160px] relative ">
+                        
+                        {!loaded && (
+                            <div className="absolute inset-0 bg-gray-300 dark:bg-gray-700 animate-pulse"></div>
+                        )}
+
                         <Image
                             src={poster}
                             alt={series_name}
-                            width={160} 
+                            width={160}
                             height={180}
-                            className="w-full h-full object-cover rounded-sm"
+                            className={`w-full h-full object-cover rounded-sm transition-opacity duration-500 ${
+                                loaded ? "opacity-100" : "opacity-0"
+                            }`}
+                            onLoad={() => setLoaded(true)}
+                            // Handles images already cached before hydration, where onLoad never fires
+                            ref={(img) => {
+                                if (img?.complete) setLoaded(true);
+                            }}
                         />
                     </div>
                 </Link>

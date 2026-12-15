@@ -1,8 +1,9 @@
 import { addTorrent, healthCheck } from '../lib/api/qbittorent.js';
 import { extractEpisodeNo, validateSeriesFilter } from '../lib/util/animebytes.js';
-import { decode } from 'entities';
 import { PrismaClient } from '@prisma/client';
 import { addToLog } from '../lib/api/settings.js';
+import { ActionResult } from '../lib/type/ActionResult.js';
+import { QBSettings } from '@/lib/type/QBSettings.js';
 
 type AnimeBytesItem = {
   title: string;
@@ -20,16 +21,6 @@ type AnimeBytesItem = {
   poster_url?: string;      // custom field
 };
 
-type qbSettings = {
-  qb_url: string;
-  qb_port: number;
-  qb_username: string;
-  qb_password: string;
-  qb_pause_torrent: boolean;
-  qb_default_label: string;
-  qb_scheduler_default_label: string;
-};
-
 const prisma = new PrismaClient();
 
 export async function getActiveSeries() {
@@ -38,26 +29,23 @@ export async function getActiveSeries() {
   });
 }
 
-export async function isQBHealthy(qbSettings : qbSettings): Promise<{ ok: boolean; message: string }> {
-  const health = await healthCheck(
-    qbSettings.qb_url || "",
-    qbSettings.qb_port || 0,
-    qbSettings.qb_username || "",
-    qbSettings.qb_password || ""
-  );
-    if (!health.ok) {
-      console.error("Skipping RSS fetch: qBittorrent not reachable:", health.message);
-      return {
-        ok: false,
-        message: health.message
-      };
-    }
+export async function isQBHealthy(qbSettings : QBSettings): Promise<ActionResult> {
 
-    return {
-      ok: true,
-      message: "Connected to qBittorrent"
-    };
+  const status = await healthCheck(
+    qbSettings.connection.url,
+    qbSettings.connection.port,
+    qbSettings.connection.username,
+    qbSettings.connection.password
+  );
+
+  if (!status.ok) {
+    console.error("qBittorrent not reachable:", status.error);
+
+    return status;
   }
+
+  return status;
+}
 
 export async function updateSeriesScheduler(ab_id: number, item: AnimeBytesItem) {
 
@@ -80,21 +68,22 @@ export async function updateSeriesScheduler(ab_id: number, item: AnimeBytesItem)
 }
 
 export async function processMatchedLink(
-    qbSettings : qbSettings, 
+    qbSettings : QBSettings, 
     ab_id: number, 
     downloadLink: string, 
     torrentId: number, 
     item: AnimeBytesItem
   ) {
+
   console.log(`Matched ab_id=${ab_id}. Download link: ${downloadLink}`);
 
   const status = await addTorrent(downloadLink, 
-    qbSettings.qb_url || "", 
-    qbSettings.qb_port || 0, 
-    qbSettings.qb_username || "", 
-    qbSettings.qb_password || "", 
-    qbSettings.qb_pause_torrent || false, 
-    qbSettings.qb_scheduler_default_label || "",
+    qbSettings.connection.url, 
+    qbSettings.connection.port, 
+    qbSettings.connection.username, 
+    qbSettings.connection.password, 
+    qbSettings.add.scheduler.pauseTorrent, 
+    qbSettings.add.scheduler.label,
     [item.title],
     addToLog
   );
@@ -114,7 +103,7 @@ export async function processMatchedLink(
   await updateSeriesScheduler(ab_id, item);
 }
 
-export async function processFeedItem(qbSettings : qbSettings, feed: { items: AnimeBytesItem[] }, seriesList: { ab_id: number, id: number }[]) {
+export async function processFeedItem(qbSettings : QBSettings, feed: { items: AnimeBytesItem[] }, seriesList: { ab_id: number, id: number }[]) {
   for (const item of feed.items) {
 
     const groupId = parseInt(item.groupId ?? '', 10);
@@ -137,3 +126,4 @@ export async function processFeedItem(qbSettings : qbSettings, feed: { items: An
     }
   }
 }
+
